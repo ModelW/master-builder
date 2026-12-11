@@ -2,18 +2,34 @@
 #    uv pip compile requirements.in -o requirements.txt
 -e .
     # via -r requirements.in
+ast-serialize==0.13.1
+    # via mypy
 click==8.1.7
     # via rich-click
+iniconfig==2.3.1
+    # via pytest
+librt==0.16.0
+    # via mypy
 markdown-it-py==3.0.0
     # via rich
 mdurl==0.1.2
     # via markdown-it-py
-mypy==1.10.1
+mypy==2.4.1
     # via -r requirements.in
 mypy-extensions==1.0.0
     # via mypy
+packaging==26.4
+    # via pytest
+pathspec==1.1.1
+    # via mypy
+pluggy==1.7.0
+    # via pytest
 pygments==2.18.0
-    # via rich
+    # via
+    #   pytest
+    #   rich
+pytest==9.2.0
+    # via -r requirements.in
 pyyaml==6.0.1
     # via master-builder
 rich==13.7.1
@@ -22,10 +38,8 @@ rich==13.7.1
     #   rich-click
 rich-click==1.8.3
     # via master-builder
-ruff==0.5.0
+ruff==0.17.7
     # via -r requirements.in
-tomli==2.0.1
-    # via mypy
 types-pyyaml==6.0.12.20240311
     # via master-builder
 typing-extensions==4.12.2
