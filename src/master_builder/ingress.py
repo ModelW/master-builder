@@ -7,11 +7,13 @@ from .reporting import action, handle_fatal, run_command, success
 
 console = Console()
 
+TRAEFIK_IMAGE = "traefik:v3.8.1"
+
 
 TRAEFIK_COMPOSE_HTTP = """---
 services:
   traefik:
-    image: traefik:v3.1
+    image: {traefik_image}
     restart: always
     command:
       - "--api.insecure=true"
@@ -37,7 +39,7 @@ networks:
 TRAEFIK_COMPOSE_HTTPS = """---
 services:
   traefik:
-    image: traefik:v3.1
+    image: {traefik_image}
     restart: always
     command:
       - "--api.insecure=true"
@@ -70,7 +72,7 @@ networks:
 TRAEFIK_COMPOSE_HTTPS_STATIC = """
 services:
   traefik:
-    image: traefik:v3.1
+    image: {traefik_image}
     restart: always
     command:
       - "--api.insecure=true"
@@ -120,11 +122,13 @@ def generate_compose() -> str:
     if persisted.enable_https:
         if persisted.ssl_contact:
             return TRAEFIK_COMPOSE_HTTPS.format(
+                traefik_image=TRAEFIK_IMAGE,
                 ssl_contact=persisted.ssl_contact,
                 letsencrypt_dir=config.letsencrypt_dir,
             )
         elif persisted.ssl_key and persisted.ssl_cert:
             return TRAEFIK_COMPOSE_HTTPS_STATIC.format(
+                traefik_image=TRAEFIK_IMAGE,
                 cert_file=persisted.ssl_cert,
                 key_file=persisted.ssl_key,
                 dynamic_file=config.traefik_dynamic_file,
@@ -133,7 +137,7 @@ def generate_compose() -> str:
             msg = "Invalid configuration"
             raise ErrorForUser(msg)
     else:
-        return TRAEFIK_COMPOSE_HTTP
+        return TRAEFIK_COMPOSE_HTTP.format(traefik_image=TRAEFIK_IMAGE)
 
 
 def ensure_traefik_compose():
