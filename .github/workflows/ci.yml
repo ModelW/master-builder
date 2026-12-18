@@ -96,6 +96,46 @@ jobs:
       - name: Pytest
         run: uv run --no-sync pytest -q
 
+  integration:
+    name: Integration (latest Docker)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Servers run the latest Docker CE, whose minimum API version is what
+      # breaks outdated Traefik images, so test against the same daemon
+      # rather than whatever the runner image ships.
+      - name: Install latest Docker CE
+        run: |
+          sudo install -m 0755 -d /etc/apt/keyrings
+          sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+          sudo chmod a+r /etc/apt/keyrings/docker.asc
+          echo \
+            "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu \
+            $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
+            sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+          sudo apt-get update
+          sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
+          sudo systemctl restart docker
+          docker version
+          docker compose version
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          uv venv
+          uv pip install -r requirements.txt
+
+      - name: Pytest (integration)
+        env:
+          MB_TRAEFIK_INTEGRATION: "1"
+        run: uv run --no-sync pytest -m integration -v
+
   action:
     name: Action (TypeScript)
     runs-on: ubuntu-latest
