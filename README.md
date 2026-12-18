@@ -158,6 +158,13 @@ master-builder ingress update
 > **Note** &mdash; This will pull the newest Traefik image and if the ingress is
 > started it will be restarted.
 
+Upgrading Master Builder does not upgrade the ingress by itself: a new version
+only changes the Docker Compose file that is written on the next command, and a
+running container is left untouched. After installing a new version, run
+`master-builder ingress update` to move the running ingress to the new Traefik
+image. This restarts the ingress, which briefly interrupts traffic for every
+project running on the host.
+
 ## Usage with GitHub Actions
 
 The goal is to make it easy to deploy from GitHub Actions, as well as help you

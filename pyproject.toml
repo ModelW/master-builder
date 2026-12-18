@@ -17,6 +17,13 @@ types-pyyaml = "*"
 [tool.poetry.scripts]
 master-builder = "master_builder.cli:cli"
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = [
+    "integration: talks to the Docker daemon and pulls images (opt-in)",
+]
+
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
@@ -90,8 +97,6 @@ select = [
     "RUF",
 ]
 ignore = [
-    "ANN101",
-    "ANN102",
     "ANN401",
     "TRY003",
     "C408",
@@ -104,6 +109,11 @@ ignore = [
     "S603",
     "SIM103",
 ]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests assert by design, reach into the config singleton, and probe a
+# loopback URL whose port is only known at runtime.
+"tests/**" = ["INP001", "S101", "S310"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"

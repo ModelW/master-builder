@@ -3,3 +3,4 @@
 # Dev Tools
 ruff
 mypy
+pytest
